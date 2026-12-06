@@ -164,6 +164,6 @@ Built an end-to-end SQL Server retail analytics project using eight relational d
 
 ## Author
 
-Nur Mithu — Data Analytics | SQL | Python | Machine Learning
+Nur A Alam — Data Science | Business Analytics | SQL | Python | Machine Learning
 
-GitHub: https://github.com/NurMithu
+GitHub: https://github.com/nur-alam-analytics
