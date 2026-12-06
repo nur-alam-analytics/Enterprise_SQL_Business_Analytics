@@ -122,9 +122,12 @@ SELECT
     MIN(transaction_date) AS first_transaction_date,
     MAX(transaction_date) AS last_transaction_date,
     COUNT_BIG(*) AS total_sales_rows,
-    SUM(CASE WHEN NOT EXISTS
-        (SELECT 1 FROM stg.Calendar c
-         WHERE c.[date] = CAST(v.transaction_date AS DATE))
-        THEN 1 ELSE 0 END) AS sales_dates_missing_from_calendar
+    (SELECT COUNT_BIG(*)
+     FROM analytics.vw_SalesLines v2
+     WHERE v2.transaction_date IS NOT NULL
+       AND NOT EXISTS
+           (SELECT 1 FROM stg.Calendar c
+            WHERE c.[date] = CAST(v2.transaction_date AS DATE)))
+        AS sales_dates_missing_from_calendar
 FROM analytics.vw_SalesLines v;
 GO
