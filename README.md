@@ -76,6 +76,8 @@ Do not upload the CSVs to GitHub unless the dataset licence and source terms per
 2. Open and execute `sql/00_create_database_and_schemas.sql`.
 3. Open and execute `sql/01_create_staging_tables.sql`.
 
+**Important:** `01_create_staging_tables.sql` is a one-time staging reset/setup script. It drops and recreates the staging tables. A safety guard now stops it if those tables already exist. Do not remove that guard or reset the tables after importing data unless you intend to reload all eight source CSVs.
+
 ### Step 4 — Import the CSV files into staging tables
 
 Use the SSMS **Import Data** wizard (not the simplified Import Flat File wizard if it creates a new table rather than mapping to an existing one).
