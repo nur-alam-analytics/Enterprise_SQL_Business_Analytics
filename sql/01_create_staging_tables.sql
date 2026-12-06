@@ -4,8 +4,32 @@ Create raw staging tables. Data is intentionally permissive:
 - no foreign keys are applied at the staging layer
 - source rows can be audited before transformation
 Import CSVs into these tables using SSMS Import Data.
+
+IMPORTANT: This is a destructive reset script. It drops and recreates all
+staging tables. The guard below stops accidental re-execution when any
+staging table already exists. Only remove the guard and intentionally reset
+the staging layer after backing up or reloading the source CSVs.
 */
 USE MavenMarketAnalytics;
+GO
+
+IF EXISTS
+(
+    SELECT 1
+    FROM sys.tables t
+    INNER JOIN sys.schemas s ON t.schema_id = s.schema_id
+    WHERE s.name = N'stg'
+      AND t.name IN
+      (
+          N'Transactions1997', N'Transactions1998', N'Returns',
+          N'Calendar', N'Stores', N'Regions', N'Products', N'Customers'
+      )
+)
+BEGIN
+    THROW 51000,
+        'Staging tables already exist. This script resets the staging layer; back up or intentionally remove existing tables before running it again.',
+        1;
+END;
 GO
 
 DROP TABLE IF EXISTS stg.Transactions1997;
