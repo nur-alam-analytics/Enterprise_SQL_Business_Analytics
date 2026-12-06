@@ -110,12 +110,21 @@ SELECT
         THEN 1 ELSE 0 END) AS gross_profit_mismatches
 FROM analytics.vw_SalesLines;
 
--- Test 8: source date coverage and calendar dimension coverage.
+-- Test 8: calendar key uniqueness and source date coverage.
+SELECT
+    SUM(CASE WHEN [date] IS NULL THEN 1 ELSE 0 END) AS null_calendar_dates,
+    (SELECT COUNT(*) FROM
+        (SELECT [date] FROM stg.Calendar WHERE [date] IS NOT NULL
+         GROUP BY [date] HAVING COUNT(*) > 1) d) AS duplicate_calendar_dates
+FROM stg.Calendar;
+
 SELECT
     MIN(transaction_date) AS first_transaction_date,
     MAX(transaction_date) AS last_transaction_date,
     COUNT_BIG(*) AS total_sales_rows,
-    SUM(CASE WHEN c.[date] IS NULL THEN 1 ELSE 0 END) AS sales_dates_missing_from_calendar
-FROM analytics.vw_SalesLines v
-LEFT JOIN stg.Calendar c ON CAST(v.transaction_date AS DATE) = c.[date];
+    SUM(CASE WHEN NOT EXISTS
+        (SELECT 1 FROM stg.Calendar c
+         WHERE c.[date] = CAST(v.transaction_date AS DATE))
+        THEN 1 ELSE 0 END) AS sales_dates_missing_from_calendar
+FROM analytics.vw_SalesLines v;
 GO
